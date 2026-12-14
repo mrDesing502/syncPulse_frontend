@@ -80,17 +80,17 @@ Vite sirve la app (por defecto en `http://localhost:5173`) y redirige `/api` y `
 
 ## Comandos disponibles
 
-| Comando               | Descripción                                                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`         | Servidor de desarrollo de Vite con el proxy al backend.                                                                 |
-| `npm run build`       | Revisa los tipos (`tsc -b`) y genera `dist/`.                                                                           |
-| `npm run preview`     | Sirve el build generado.                                                                                                |
-| `npm run lint`        | ESLint y comprobación de formato con Prettier.                                                                          |
-| `npm run format`      | Formatea el proyecto con Prettier.                                                                                      |
-| `npm run typecheck`   | Revisa los tipos.                                                                                                       |
-| `npm test`            | Pruebas unitarias y de componentes con Vitest.                                                                          |
-| `npm run test:e2e`    | Pruebas Playwright contra el backend y el seed reales; arranca ambos servidores.                                        |
-| `npm run sync:shared` | Copia el contrato compartido de `../syncpulse/packages/shared/src` a `src/shared/` (otra ruta con `SYNCPULSE_BACKEND`). |
+| Comando               | Descripción                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo de Vite con el proxy al backend.                                                                                |
+| `npm run build`       | Revisa los tipos (`tsc -b`) y genera `dist/`.                                                                                          |
+| `npm run preview`     | Sirve el build generado.                                                                                                               |
+| `npm run lint`        | ESLint y comprobación de formato con Prettier.                                                                                         |
+| `npm run format`      | Formatea el proyecto con Prettier.                                                                                                     |
+| `npm run typecheck`   | Revisa los tipos.                                                                                                                      |
+| `npm test`            | Pruebas unitarias y de componentes con Vitest.                                                                                         |
+| `npm run test:e2e`    | Pruebas Playwright contra el backend y el seed reales; arranca ambos servidores. **Vacía y vuelve a sembrar la BD local del backend.** |
+| `npm run sync:shared` | Copia el contrato compartido de `../syncpulse/packages/shared/src` a `src/shared/` (otra ruta con `SYNCPULSE_BACKEND`).                |
 
 ---
 

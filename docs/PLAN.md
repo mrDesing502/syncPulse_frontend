@@ -58,8 +58,8 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 ### Fase 4 — Cierre
 
-- [ ] E2E Playwright con backend + seed reales
-- [ ] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend
+- [x] E2E Playwright con backend + seed reales
+- [x] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend (cambio en `../syncpulse/README.md` sin commit: falta confirmarlo en el repo del backend)
 - [x] Crear repo `mrDesing502/syncPulse_frontend` (2026-12-14, público; `main` y `dev` protegidas con el check `lint · typecheck · test · build`)
 
 ## Datos del seed para probar
@@ -91,3 +91,8 @@ Evento `evt-congreso-2026`, puertas `gate-a/b/c`, boletos `tkt-0001..0050` (`tkt
 - Resolver: cuerpo `{ decision }` + `note` solo si no está vacía (recortada, ≤ 500). 409 `already_resolved` / 404 `conflict_not_found` → aviso ámbar y refresco de la lista; éxito → mensaje en `role="status"` y refresco. `GET conflicts` de un evento inexistente devuelve lista vacía (el backend no da 404); stats sí da `event_not_found`.
 - Tests: `test/supervisor-fixtures.ts` (stats y conflicto válidos según el contrato), `src/supervisor/*.test.ts` (sesión, serie, sondeo con timers falsos) y `src/routes/supervisor/SupervisorPage.test.tsx` (acceso/sessionStorage, 401, stats, aprobar con nota, denegar sin nota, 409).
 - Pendiente / riesgos: no probado contra la API real (backend no levantado en esta sesión) ni revisado visualmente en navegador; sin desglose del gráfico por puerta (solo total); la tabla de dispositivos no muestra el nombre (el contrato de stats no lo incluye); los conflictos resueltos (`status=resolved|all`) no tienen vista.
+- Fase 4 en `feature/cierre` (desde `feature/supervisor`, sin merge a `dev`, sin push). `@playwright/test` (solo chromium); `npm run test:e2e`, tests en `e2e/`, excluidos de Vitest y del CI (necesitan backend + Postgres).
+- E2E: `globalSetup` hace `TRUNCATE events RESTART IDENTITY CASCADE` en el contenedor `syncpulse-db` (el `db:seed` del backend usa `ON CONFLICT DO NOTHING`, no reinicia) y luego `npm run postman:env` para sembrar y obtener los QR → **borra los datos de desarrollo del backend**. Frontend con build + preview en :4173 (incluye SW). Un worker, tests en orden (comparten BD).
+- `ADMIN_KEY` no está en el `.env` del backend: `playwright.config.ts` usa `E2E_ADMIN_KEY` (clave local de pruebas, sobrescribible) y la pasa al backend que arranca; si ya hay uno en :3000 se reutiliza y debe tener esa clave.
+- Escenarios: puerta gate-a (pareo, manifiesto, OK, ya escaneado, revocado, sync), puerta offline gate-b, supervisor con clave incorrecta, supervisor con stats + conflicto real `duplicate_gate` (gate-a/gate-b) aprobado con nota. gate-c es zona vip (QR del seed → OTRA_ZONA). Sin bugs del frontend contra la API real.
+- Pendiente: E2E en CI; solo 3 QR del seed; cámara sin probar; aviso de chunk > 500 kB; merge `feature/*` → `dev`; commit del README del backend.
