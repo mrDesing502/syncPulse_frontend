@@ -67,10 +67,10 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 - [x] Verificar en local `feature/cierre` (lint, typecheck, test, build: todo OK, 2026-12-14)
 - [x] Quitar GitHub Actions (2026-12-14, decisión del usuario: nunca llegó a ejecutarse en la org). Borrado `.github/workflows/ci.yml` y sus menciones en README y CONTRIBUTING; los checks se corren en local antes de cada PR (plantilla de PR)
-- [ ] Quitar el check obligatorio `lint · typecheck · test · build` de la protección de `dev` y `main` (si no, los PR siguen `BLOCKED`)
-- [ ] Merge PR #3 (`feature/cierre` → `dev`; incluye puerta y supervisor, así que #2 se cierra solo al entrar sus commits)
-- [ ] PR `dev` → `main` con CI en verde
-- [ ] Commit del enlace al frontend en `../syncpulse/README.md` (repo del backend)
+- [x] Quitar el check obligatorio de la protección de `dev` y `main` (2026-12-14; la protección sigue exigiendo PR). Checks solo en local
+- [x] Merge PR #3 (`feature/cierre` → `dev`), #2 y #1 también fusionados (verificado 2026-12-14)
+- [x] PR #4 `dev` → `main` abierto con checks locales en verde (lint, typecheck, 66 tests, build); falta que el usuario lo fusione
+- [x] Commit del enlace al frontend en `../syncpulse/README.md` (rama `docs/enlace-frontend`, PR #13 del backend fusionado en `dev`)
 
 ## Datos del seed para probar
 
