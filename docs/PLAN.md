@@ -69,8 +69,23 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 - [x] Quitar GitHub Actions (2026-12-14, decisión del usuario: nunca llegó a ejecutarse en la org). Borrado `.github/workflows/ci.yml` y sus menciones en README y CONTRIBUTING; los checks se corren en local antes de cada PR (plantilla de PR)
 - [x] Quitar el check obligatorio de la protección de `dev` y `main` (2026-12-14; la protección sigue exigiendo PR). Checks solo en local
 - [x] Merge PR #3 (`feature/cierre` → `dev`), #2 y #1 también fusionados (verificado 2026-12-14)
-- [x] PR #4 `dev` → `main` abierto con checks locales en verde (lint, typecheck, 66 tests, build); falta que el usuario lo fusione
+- [x] PR #4 `dev` → `main` fusionado (2026-12-14) con checks locales en verde (lint, typecheck, 66 tests, build)
 - [x] Commit del enlace al frontend en `../syncpulse/README.md` (rama `docs/enlace-frontend`, PR #13 del backend fusionado en `dev`)
+
+### Fase 6 — Despliegue en Vercel (`feature/despliegue-vercel`)
+
+Decisión (2026-12-14): frontend **y** backend en Vercel (equipo `mr-desing1`), Postgres en **Neon** (Marketplace de Vercel). Primero preview; producción solo cuando el usuario lo pida.
+
+- [x] CLI de Vercel instalado (69.1) y sesión iniciada (`joguisam-gt`)
+- [ ] Backend (repo `syncpulse_backend`, rama desde `dev`): entrada serverless que exporte la app de Express (sin `listen`), `vercel.json` (todo → la función), pool pequeño para serverless; checks locales en verde; PR a `dev`
+- [ ] Neon: crear la base desde el Marketplace y conectarla al proyecto del backend (`DATABASE_URL`); aplicar migraciones
+- [ ] Variables del backend: `ADMIN_KEY` y `PAIRING_KEY` (≥ 32 caracteres), `NODE_ENV=production`, `WEB_ORIGIN` = URL del frontend, `TRUST_PROXY`, claves QR
+- [ ] Datos: decidir si se siembra un evento de demostración (`ALLOW_SEED=1` solo para esa carga)
+- [ ] Frontend: `vercel.json` (todas las rutas → `index.html`, `sw.js` sin caché) + `VITE_API_URL` = URL del backend; preview
+- [ ] Prueba en un móvil real con HTTPS: pareo, cámara, offline, sync, supervisor
+- [ ] Producción (cuando el usuario lo apruebe)
+
+Riesgos: el rate limit va en memoria y en serverless no es exacto (cada instancia cuenta aparte); conexiones a Neon desde funciones (usar `max` bajo); `statement_timeout`/`lock_timeout` como parámetros de conexión pueden no ser aceptados por el pooler de Neon.
 
 ## Datos del seed para probar
 
