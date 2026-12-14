@@ -77,7 +77,8 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 Decisión (2026-12-14): frontend **y** backend en Vercel (equipo `mr-desing1`), Postgres en **Neon** (Marketplace de Vercel). Primero preview; producción solo cuando el usuario lo pida.
 
 - [x] CLI de Vercel instalado (69.1) y sesión iniciada (`joguisam-gt`)
-- [ ] Backend (repo `syncpulse_backend`, rama desde `dev`): entrada serverless que exporte la app de Express (sin `listen`), `vercel.json` (todo → la función), pool pequeño para serverless; checks locales en verde; PR a `dev`
+- [x] Backend (repo `syncpulse_backend`, rama `feature/despliegue-vercel`, commits 5227e7f + 78ac1d6, sin push): `api/index.ts` → `createAppFromEnv()`, `vercel.json` (`/(.*)` → `/api`, salida `public/` vacía), `DB_POOL_MAX`, sin timeouts de sesión con host `-pooler` (`DB_SESSION_TIMEOUTS`). 192 tests, lint/typecheck/build OK. Falta PR a `dev`
+- [x] Proyectos Vercel vinculados: `syncpulse-frontend` y `syncpulse-backend` (equipo `mr-desing1`)
 - [ ] Neon: crear la base desde el Marketplace y conectarla al proyecto del backend (`DATABASE_URL`); aplicar migraciones
 - [ ] Variables del backend: `ADMIN_KEY` y `PAIRING_KEY` (≥ 32 caracteres), `NODE_ENV=production`, `WEB_ORIGIN` = URL del frontend, `TRUST_PROXY`, claves QR
 - [ ] Datos: decidir si se siembra un evento de demostración (`ALLOW_SEED=1` solo para esa carga)
