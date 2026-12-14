@@ -8,7 +8,7 @@ main ← dev ← feature/* | fix/* | chore/*
 
 - `main`: versiones estables. Solo recibe PR desde `dev`; cada merge lleva un tag `v0.x.0`.
 - `dev`: integración. Toda rama de trabajo sale de `dev` y vuelve a `dev` por PR.
-- `main` y `dev` están protegidas: solo se entra por PR con el CI en verde (`lint · typecheck · test · build`).
+- `main` y `dev` están protegidas: solo se entra por PR. Antes de abrirlo, ejecuta en local `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`.
 
 Las ramas se nombran por lo que construyen, no por número de fase:
 

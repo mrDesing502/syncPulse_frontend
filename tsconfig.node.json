@@ -16,5 +16,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "vitest.setup.ts", "sw/plugin.ts"]
+  "include": ["vite.config.ts", "vitest.setup.ts", "sw/plugin.ts", "playwright.config.ts", "e2e"]
 }
