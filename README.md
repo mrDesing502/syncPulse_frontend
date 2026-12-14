@@ -1,7 +1,5 @@
 # SyncPulse Frontend - PWA de puerta offline y panel de supervisor
 
-[![CI](https://github.com/mrDesing502/syncPulse_frontend/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/mrDesing502/syncPulse_frontend/actions/workflows/ci.yml)
-
 Frontend de **SyncPulse**, un sistema de check-in **offline-first** para congresos y carreras. Es una **PWA** con dos caras: la **puerta** (empareja el dispositivo, descarga el manifiesto, valida QR con la cámara sin conexión, guarda cada acceso en IndexedDB y sincroniza lotes al volver la red) y el **panel de supervisor** (estadísticas en vivo, gráfico de ingresos por minuto y resolución de conflictos). Está construido con **React 19, TypeScript y Vite**, y consume la API del backend.
 
 > **Repositorios del proyecto**
@@ -17,7 +15,6 @@ Frontend de **SyncPulse**, un sistema de check-in **offline-first** para congres
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
@@ -34,7 +31,6 @@ Frontend de **SyncPulse**, un sistema de check-in **offline-first** para congres
 - **Contrato compartido:** Zod, copiado desde el backend a `src/shared/` (`npm run sync:shared`)
 - **Pruebas:** Vitest, Testing Library y `fake-indexeddb`; extremo a extremo con Playwright
 - **Calidad de código:** ESLint (typescript-eslint) y Prettier
-- **Integración continua:** GitHub Actions (`.github/workflows/ci.yml`)
 - **Control de versiones:** Git y GitHub
 
 ---
@@ -98,7 +94,6 @@ Vite sirve la app (por defecto en `http://localhost:5173`) y redirige `/api` y `
 
 ```text
 syncPulse_frontend/
-├── .github/workflows/ci.yml   # CI: lint, typecheck, tests y build
 ├── docs/PLAN.md               # Plan por fases y decisiones
 ├── e2e/                       # Pruebas Playwright
 ├── scripts/sync-shared.mjs    # Sincroniza el contrato compartido

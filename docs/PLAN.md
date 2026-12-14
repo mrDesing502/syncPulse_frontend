@@ -11,6 +11,7 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 - **Conexión**: dev → proxy de Vite `/api` y `/health` → `http://localhost:3000` (sin CORS). Prod → `VITE_API_URL` + `WEB_ORIGIN` en el backend.
 - **Fuente de verdad = servidor**: el veredicto local solo decide dejar pasar; el resultado del servidor se muestra en la barra de estado.
 - **Secretos**: token de dispositivo solo en IndexedDB; `ADMIN_KEY` solo en `sessionStorage`; nada en `localStorage` ni en la URL.
+- **Sin CI en GitHub**: lint, typecheck, test y build se ejecutan en local antes de cada PR.
 - **Gitflow**: `main` ← `dev` ← `feature/*`; commits `tipo: descripción` en español, sin atribución a herramientas.
 
 ## Endpoints usados
@@ -35,7 +36,7 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 - [x] Proxy Vite `/api` y `/health` → `http://localhost:3000`; `.env.example` con `VITE_API_URL`
 - [x] Cliente API `src/api/client.ts`: fetch + parseo Zod + `ApiError` tipado (status, código, `retryAfter`) + tests con fetch simulado
 - [x] Rutas `/`, `/puerta`, `/supervisor` (React Router) con layout oscuro mínimo e indicador de `/health`
-- [x] Vitest (jsdom) + Testing Library; CI de GitHub Actions (lint, typecheck, test, build)
+- [x] Vitest (jsdom) + Testing Library; CI de GitHub Actions (lint, typecheck, test, build) — retirado en Fase 5
 
 ### Fase 2 — Puerta offline (`feature/puerta`)
 
@@ -61,6 +62,15 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 - [x] E2E Playwright con backend + seed reales
 - [x] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend (cambio en `../syncpulse/README.md` sin commit: falta confirmarlo en el repo del backend)
 - [x] Crear repo `mrDesing502/syncPulse_frontend` (2026-12-14, público; `main` y `dev` protegidas con el check `lint · typecheck · test · build`)
+
+### Fase 5 — Integración en `dev` y `main`
+
+- [x] Verificar en local `feature/cierre` (lint, typecheck, test, build: todo OK, 2026-12-14)
+- [x] Quitar GitHub Actions (2026-12-14, decisión del usuario: nunca llegó a ejecutarse en la org). Borrado `.github/workflows/ci.yml` y sus menciones en README y CONTRIBUTING; los checks se corren en local antes de cada PR (plantilla de PR)
+- [ ] Quitar el check obligatorio `lint · typecheck · test · build` de la protección de `dev` y `main` (si no, los PR siguen `BLOCKED`)
+- [ ] Merge PR #3 (`feature/cierre` → `dev`; incluye puerta y supervisor, así que #2 se cierra solo al entrar sus commits)
+- [ ] PR `dev` → `main` con CI en verde
+- [ ] Commit del enlace al frontend en `../syncpulse/README.md` (repo del backend)
 
 ## Datos del seed para probar
 
