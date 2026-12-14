@@ -1,0 +1,13 @@
+{
+  "name": "SyncPulse",
+  "short_name": "SyncPulse",
+  "description": "Control de acceso a eventos que funciona sin red.",
+  "lang": "es",
+  "start_url": "/puerta",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
