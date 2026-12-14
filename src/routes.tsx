@@ -3,6 +3,7 @@ import { Layout } from "./components/Layout";
 import { Home } from "./routes/Home";
 import { Placeholder } from "./routes/Placeholder";
 import { GatePage } from "./routes/gate/GatePage";
+import { SupervisorPage } from "./routes/supervisor/SupervisorPage";
 
 export const routes: RouteObject[] = [
   {
@@ -10,7 +11,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <Home /> },
       { path: "/puerta", element: <GatePage /> },
-      { path: "/supervisor", element: <Placeholder title="Supervisor" phase="Fase 3" /> },
+      { path: "/supervisor", element: <SupervisorPage /> },
       { path: "*", element: <Placeholder title="No encontrado" phase="ruta inexistente" /> },
     ],
   },
