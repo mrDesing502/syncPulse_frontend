@@ -81,7 +81,8 @@ Decisión (2026-12-14): frontend **y** backend en Vercel (equipo `mr-desing1`), 
 - [x] Proyectos Vercel vinculados: `syncpulse-frontend` y `syncpulse-backend` (equipo `mr-desing1`)
 - [x] Neon conectado a `syncpulse-backend` (2026-12-14). Las URLs son *sensitive* (no se pueden bajar con `vercel env pull`): las migraciones corren en el **build** de Vercel con `DATABASE_URL_UNPOOLED`
 - [x] Variables del backend (production + preview): `ADMIN_KEY`, `PAIRING_KEY` (copia local en `../syncpulse/.env.vercel.local`, ignorado por git), `NODE_ENV=production`, `TRUST_PROXY=1`, `DB_POOL_MAX=3`. `installCommand` = `npm ci --include=dev` (con NODE_ENV=production npm omitía devDependencies). Sin `WEB_ORIGIN`: el frontend reenvía `/api` y `/health` al backend (mismo origen)
-- [ ] Datos: decidir si se siembra un evento de demostración (`ALLOW_SEED=1` solo para esa carga)
+- [x] Seed de demostración cargado en Neon (2026-12-14, decisión del usuario, opción A): `evt-congreso-2026`, 50 boletos, tokens públicos `seed-token-dev-a/b/c` (riesgo aceptado). Claves QR fijas en Vercel (`QR_PUBLIC_KEY`/`QR_PRIVATE_KEY`, copia en `../syncpulse/.env.vercel.local`); QR en `../syncpulse/postman/qr-vercel.local.txt`. El build siembra solo si `ALLOW_SEED=1`
+- [ ] Quitar `ALLOW_SEED` de production en Vercel (el CLI pide aprobación del usuario)
 - [x] Desplegados (2026-12-14). El primer `vercel deploy` de un proyecto nuevo sale como **producción**: https://syncpulse-backend.vercel.app y https://syncpulse-frontend.vercel.app. Frontend sin `VITE_API_URL` (rewrites a la API)
 - [ ] Prueba en un móvil real con HTTPS: pareo, cámara, offline, sync, supervisor
 - [ ] Producción (cuando el usuario lo apruebe)
