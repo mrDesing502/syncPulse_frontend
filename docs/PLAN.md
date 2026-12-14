@@ -15,27 +15,27 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 ## Endpoints usados
 
-| Pantalla | Endpoint | Auth |
-|---|---|---|
-| Pareo | `POST /api/v1/devices/pair` | `pairingKey` en el cuerpo |
-| Manifiesto (al parear, al volver la red, cada 60 s) | `GET /api/v1/events/:id/manifest?since=` | Bearer token de dispositivo |
-| Sync | `POST /api/v1/sync/scans` + `Idempotency-Key = batchId` | Bearer token |
-| Stats (sondeo 5 s) | `GET /api/v1/events/:id/stats` | Bearer `ADMIN_KEY` |
-| Conflictos | `GET /api/v1/events/:id/conflicts?status=` · `POST /api/v1/conflicts/:id/resolve` | Bearer `ADMIN_KEY` |
-| Estado | `GET /health` | — |
+| Pantalla                                            | Endpoint                                                                          | Auth                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| Pareo                                               | `POST /api/v1/devices/pair`                                                       | `pairingKey` en el cuerpo   |
+| Manifiesto (al parear, al volver la red, cada 60 s) | `GET /api/v1/events/:id/manifest?since=`                                          | Bearer token de dispositivo |
+| Sync                                                | `POST /api/v1/sync/scans` + `Idempotency-Key = batchId`                           | Bearer token                |
+| Stats (sondeo 5 s)                                  | `GET /api/v1/events/:id/stats`                                                    | Bearer `ADMIN_KEY`          |
+| Conflictos                                          | `GET /api/v1/events/:id/conflicts?status=` · `POST /api/v1/conflicts/:id/resolve` | Bearer `ADMIN_KEY`          |
+| Estado                                              | `GET /health`                                                                     | —                           |
 
 ## Fases
 
 ### Fase 1 — Base (`feature/base`)
 
-- [ ] `git init`, ramas `main` y `dev`; `.gitignore` (node_modules, dist, .env*, CLAUDE.md)
-- [ ] Vite 8 + React 19 + TS estricto + Tailwind v4; `tsconfig` con `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`
-- [ ] ESLint flat (typescript-eslint strictTypeChecked + react-hooks) + Prettier; scripts `dev`, `build`, `typecheck`, `lint`, `format`, `test`
-- [ ] `npm run sync:shared` (script Node) + primera copia de `src/shared` + test que importa sus esquemas
-- [ ] Proxy Vite `/api` y `/health` → `http://localhost:3000`; `.env.example` con `VITE_API_URL`
-- [ ] Cliente API `src/api/client.ts`: fetch + parseo Zod + `ApiError` tipado (status, código, `retryAfter`) + tests con fetch simulado
-- [ ] Rutas `/`, `/puerta`, `/supervisor` (React Router) con layout oscuro mínimo e indicador de `/health`
-- [ ] Vitest (jsdom) + Testing Library; CI de GitHub Actions (lint, typecheck, test, build)
+- [x] `git init`, ramas `main` y `dev`; `.gitignore` (node_modules, dist, .env*, CLAUDE.md)
+- [x] Vite 8 + React 19 + TS estricto + Tailwind v4; `tsconfig` con `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`
+- [x] ESLint flat (typescript-eslint strictTypeChecked + react-hooks) + Prettier; scripts `dev`, `build`, `typecheck`, `lint`, `format`, `test`
+- [x] `npm run sync:shared` (script Node) + primera copia de `src/shared` + test que importa sus esquemas
+- [x] Proxy Vite `/api` y `/health` → `http://localhost:3000`; `.env.example` con `VITE_API_URL`
+- [x] Cliente API `src/api/client.ts`: fetch + parseo Zod + `ApiError` tipado (status, código, `retryAfter`) + tests con fetch simulado
+- [x] Rutas `/`, `/puerta`, `/supervisor` (React Router) con layout oscuro mínimo e indicador de `/health`
+- [x] Vitest (jsdom) + Testing Library; CI de GitHub Actions (lint, typecheck, test, build)
 
 ### Fase 2 — Puerta offline (`feature/puerta`)
 
@@ -60,10 +60,18 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 - [ ] E2E Playwright con backend + seed reales
 - [ ] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend
-- [ ] Crear repo `mrDesing502/syncpulse_frontend` (con confirmación del usuario)
+- [x] Crear repo `mrDesing502/syncPulse_frontend` (2026-12-14, público; `main` y `dev` protegidas con el check `lint · typecheck · test · build`)
 
 ## Datos del seed para probar
 
 Evento `evt-congreso-2026`, puertas `gate-a/b/c`, boletos `tkt-0001..0050` (`tkt-0050` revocado), tokens `seed-token-dev-a/b/c`. QR válidos: `npm run postman:env` en el backend.
 
 ## Notas
+
+- Fase 1 hecha en `feature/base` (sin merge a `dev`). Versiones: Vite 8.4, React 19.3, TS 6, Vitest 5, ESLint 10, Tailwind 4.3, React Router 8 (paquete `react-router`, no `react-router-dom`), `@vitejs/plugin-react` 6 (compatible con Vite 8).
+- `src/shared` copiado del backend @ `69e7293`; excluido de ESLint y Prettier, incluido en typecheck. El test del contrato está en `test/shared.test.ts`.
+- `tsc -b` con proyectos `tsconfig.app.json` (src, test) y `tsconfig.node.json` (config); `build` = `tsc -b && vite build`.
+- `apiFetch(path, { schema, method, body, token, headers, signal }, baseUrl?)` devuelve `{ data, status, idempotentReplay, headers }`. Errores `ApiError` (`status`, `code`, `retryAfter`, `details`); código `http_error` si el cuerpo de error no trae `error` (p. ej. 503 sin JSON). Abortos por `signal` se relanzan tal cual, no como `network_error`.
+- `/health` devuelve 503 con JSON cuando la BD cae: el indicador lo trata como «API caída» (rojo).
+- Tokens de color en `src/index.css` (`@theme`): surface, panel, line, ink, status-ok/warn/bad. No se usó shadcn/ui en esta fase (sin componentes aún).
+- Pendiente: mover el aviso de la rama `main` vacía (solo plan + gitignore) si se quiere; revisar visualmente en navegador en Fase 2.
