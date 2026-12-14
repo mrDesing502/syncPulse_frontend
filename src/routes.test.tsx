@@ -22,4 +22,13 @@ describe("rutas", () => {
     expect(screen.getByRole("heading", { name: "Puerta" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Parear" })).toBeInTheDocument();
   });
+
+  it("/supervisor sin sesión muestra el acceso", () => {
+    sessionStorage.clear();
+    render(
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/supervisor"] })} />,
+    );
+    expect(screen.getByRole("heading", { name: "Supervisor" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+  });
 });
