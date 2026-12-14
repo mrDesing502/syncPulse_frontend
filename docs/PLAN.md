@@ -39,15 +39,15 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 ### Fase 2 — Puerta offline (`feature/puerta`)
 
-- [ ] Dexie `src/gate/db.ts`: `device`, `tickets`, `scans` (`pending|sending|synced`), `batches` (cuerpo exacto) + tests con `fake-indexeddb`
-- [ ] Pareo (URL base, `pairingKey`, `eventId`, `gateId`, nombre) y «desparear»
-- [ ] Manifiesto incremental con `since=cursor`
-- [ ] `verdict.ts` puro: `OK | YA_ESCANEADO | REVOCADO | QR_INVALIDO | OTRA_ZONA | DESCONOCIDO` + tests
-- [ ] Escáner `BarcodeDetector` + respaldo `@zxing/browser` diferido + campo «pegar QR»; resultado a pantalla completa con sonido/vibración
-- [ ] `ScanRecord` con `uuidv7()` y HLC `tick` persistido
-- [ ] `sync.ts`: lotes ≤ 200, persistir antes de enviar, reintentos con mismo cuerpo y backoff (red/5xx/503/429), 401 → revocado + tests
-- [ ] Barra de estado: online/offline, pendientes, último sync, flagged
-- [ ] Service Worker: abre sin red; la API nunca se cachea
+- [x] Dexie `src/gate/db.ts`: `device`, `tickets`, `scans` (`pending|sending|synced`), `batches` (cuerpo exacto) + tests con `fake-indexeddb`
+- [x] Pareo (URL base, `pairingKey`, `eventId`, `gateId`, nombre) y «desparear»
+- [x] Manifiesto incremental con `since=cursor`
+- [x] `verdict.ts` puro: `OK | YA_ESCANEADO | REVOCADO | QR_INVALIDO | OTRA_ZONA | DESCONOCIDO` + tests
+- [x] Escáner `BarcodeDetector` + respaldo `@zxing/browser` diferido + campo «pegar QR»; resultado a pantalla completa con sonido/vibración
+- [x] `ScanRecord` con `uuidv7()` y HLC `tick` persistido
+- [x] `sync.ts`: lotes ≤ 200, persistir antes de enviar, reintentos con mismo cuerpo y backoff (red/5xx/503/429), 401 → revocado + tests
+- [x] Barra de estado: online/offline, pendientes, último sync, flagged
+- [x] Service Worker: abre sin red; la API nunca se cachea
 
 ### Fase 3 — Supervisor (`feature/supervisor`)
 
@@ -75,3 +75,12 @@ Evento `evt-congreso-2026`, puertas `gate-a/b/c`, boletos `tkt-0001..0050` (`tkt
 - `/health` devuelve 503 con JSON cuando la BD cae: el indicador lo trata como «API caída» (rojo).
 - Tokens de color en `src/index.css` (`@theme`): surface, panel, line, ink, status-ok/warn/bad. No se usó shadcn/ui en esta fase (sin componentes aún).
 - Pendiente: mover el aviso de la rama `main` vacía (solo plan + gitignore) si se quiere; revisar visualmente en navegador en Fase 2.
+- Fase 2 hecha en `feature/puerta` (sin merge a `dev`). Paquetes nuevos: `dexie` 4.4, `dexie-react-hooks` 4.4 (`useLiveQuery`), `@zxing/browser` 0.2 + `@zxing/library` 0.23 (chunk aparte por `import()`), `fake-indexeddb` 6.2 (dev; cargado en `vitest.setup.ts`). Sin `vite-plugin-pwa`: SW propio.
+- Código de la puerta en `src/gate/` (lógica, sin React salvo `hooks.ts`) y `src/routes/gate/` (UI). Tests de IndexedDB con `test/gate-helpers.ts` (`freshDb`, `makeDevice`).
+- Dexie `syncpulse-gate` v1: `device` (fila única `id="self"`: token, baseUrl, publicKey, policy, gate, cursor, hlc, revoked, lastSyncAt, lastError), `tickets`, `scans` (índices state, ticketId, batchId), `batches` (`body` = JSON exacto del `SyncBatch`, attempts, lastError).
+- Pareo: `gateId` obligatorio en la UI (un `ScanRecord` necesita puerta). Errores del servidor traducidos (`invalid_pairing_key`, `gate_not_found`, `event_not_found`, `pairing_disabled`, `too_many_attempts`, red). Desparear pide confirmación y avisa si hay pendientes.
+- Veredicto (`verdict.ts`): orden QR_INVALIDO → DESCONOCIDO → REVOCADO → OTRA_ZONA (solo si `gate.zone`, compara con la zona del manifiesto) → YA_ESCANEADO → OK. YA_ESCANEADO = hay un escaneo local OK del boleto; **no aplica en `entry_exit`** (entra/sale por puertas distintas; decide el servidor). QR inválido o de otro evento **no se guarda** (no hay `ticketId` fiable); el resto sí, aunque sea rechazo local.
+- Sync (`sync.ts`): lote = 200 `pending` en orden de `scanId` (uuidv7); se guarda el lote y se marcan `sending` en la misma transacción antes del POST; reintenta el **mismo** `body` y `Idempotency-Key = batchId`. Reintentables: red (status 0), 408, 429, 5xx (usa `Retry-After`, tope 5 min; si no, 1 s·2^n con jitter, tope 30 s), hasta 5 intentos por llamada; luego queda guardado (`retry_later`) y se reenvía igual en el siguiente disparo. 401 → `device.revoked` y se detiene. Otros 4xx → `failed` con `lastError` en el lote (bloquea la cola: revisar a mano). Un solo sync a la vez por base (promesa compartida), solo dentro de la pestaña.
+- Disparadores (`hooks.ts`): manifiesto al montar, al volver la red y cada 60 s; sync al montar, al volver la red, tras cada escaneo y cada 15 s.
+- SW: `sw/sw.template.js` + plugin `sw/plugin.ts` (emite `dist/sw.js` con la lista de precache y versión = hash del bundle). Navegación → `index.html` de caché (cache-first); assets cache-first; `/api`, `/health`, otros orígenes y no-GET pasan directo sin caché. Solo se registra en producción. `public/manifest.webmanifest` + `icon.svg`.
+- Pendiente / riesgos: iconos PNG 192/512 para instalabilidad completa en algunos navegadores; probar en navegador real (cámara, sonido, offline con `vite preview`) — el backend no estaba levantado en esta sesión, así que no hubo prueba contra la API real; aviso de Vite por chunk principal > 500 kB (zod + dexie + router), valorar `codeSplitting`; tras actualizar el SW, una pestaña vieja no encuentra el chunk de zxing anterior hasta recargar.
