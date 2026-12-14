@@ -17,9 +17,9 @@ describe("rutas", () => {
     expect(screen.getByRole("link", { name: /Supervisor/ })).toHaveAttribute("href", "/supervisor");
   });
 
-  it("/puerta muestra la fase pendiente", () => {
+  it("/puerta sin parear muestra el formulario de pareo", async () => {
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/puerta"] })} />);
     expect(screen.getByRole("heading", { name: "Puerta" })).toBeInTheDocument();
-    expect(screen.getByText(/Fase 2/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Parear" })).toBeInTheDocument();
   });
 });
