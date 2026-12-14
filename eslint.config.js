@@ -28,5 +28,12 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
     languageOptions: { globals: globals.node },
   },
+  {
+    files: ["sw/**/*.js"],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      globals: { ...globals.serviceworker, __VERSION__: "readonly", __PRECACHE__: "readonly" },
+    },
+  },
   prettier,
 );
