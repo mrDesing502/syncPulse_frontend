@@ -1,0 +1,69 @@
+# SyncPulse Frontend — Plan
+
+## Objetivo
+
+Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) que parea, descarga el manifiesto, valida QR **sin red**, encola y sincroniza lotes idempotentes; y un **panel de supervisor** con estadísticas en vivo y resolución de conflictos. Backend: `mrDesing502/syncpulse_backend` (local en `../syncpulse`). Primera entrega: todo en local contra `http://localhost:3000`; despliegue público después.
+
+## Decisiones
+
+- **Contrato compartido**: copia sincronizada. `npm run sync:shared` copia `../syncpulse/packages/shared/src` → `src/shared/` con cabecera «generado, no editar» y `src/shared/VERSION` (commit del backend). Nunca se editan a mano.
+- **Stack**: Vite 8 + React 19 + TypeScript estricto (mismas flags que el backend) + Tailwind v4 + React Router + Dexie + Zod 4 + Vitest/Testing Library + Playwright.
+- **Conexión**: dev → proxy de Vite `/api` y `/health` → `http://localhost:3000` (sin CORS). Prod → `VITE_API_URL` + `WEB_ORIGIN` en el backend.
+- **Fuente de verdad = servidor**: el veredicto local solo decide dejar pasar; el resultado del servidor se muestra en la barra de estado.
+- **Secretos**: token de dispositivo solo en IndexedDB; `ADMIN_KEY` solo en `sessionStorage`; nada en `localStorage` ni en la URL.
+- **Gitflow**: `main` ← `dev` ← `feature/*`; commits `tipo: descripción` en español, sin atribución a herramientas.
+
+## Endpoints usados
+
+| Pantalla | Endpoint | Auth |
+|---|---|---|
+| Pareo | `POST /api/v1/devices/pair` | `pairingKey` en el cuerpo |
+| Manifiesto (al parear, al volver la red, cada 60 s) | `GET /api/v1/events/:id/manifest?since=` | Bearer token de dispositivo |
+| Sync | `POST /api/v1/sync/scans` + `Idempotency-Key = batchId` | Bearer token |
+| Stats (sondeo 5 s) | `GET /api/v1/events/:id/stats` | Bearer `ADMIN_KEY` |
+| Conflictos | `GET /api/v1/events/:id/conflicts?status=` · `POST /api/v1/conflicts/:id/resolve` | Bearer `ADMIN_KEY` |
+| Estado | `GET /health` | — |
+
+## Fases
+
+### Fase 1 — Base (`feature/base`)
+
+- [ ] `git init`, ramas `main` y `dev`; `.gitignore` (node_modules, dist, .env*, CLAUDE.md)
+- [ ] Vite 8 + React 19 + TS estricto + Tailwind v4; `tsconfig` con `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`
+- [ ] ESLint flat (typescript-eslint strictTypeChecked + react-hooks) + Prettier; scripts `dev`, `build`, `typecheck`, `lint`, `format`, `test`
+- [ ] `npm run sync:shared` (script Node) + primera copia de `src/shared` + test que importa sus esquemas
+- [ ] Proxy Vite `/api` y `/health` → `http://localhost:3000`; `.env.example` con `VITE_API_URL`
+- [ ] Cliente API `src/api/client.ts`: fetch + parseo Zod + `ApiError` tipado (status, código, `retryAfter`) + tests con fetch simulado
+- [ ] Rutas `/`, `/puerta`, `/supervisor` (React Router) con layout oscuro mínimo e indicador de `/health`
+- [ ] Vitest (jsdom) + Testing Library; CI de GitHub Actions (lint, typecheck, test, build)
+
+### Fase 2 — Puerta offline (`feature/puerta`)
+
+- [ ] Dexie `src/gate/db.ts`: `device`, `tickets`, `scans` (`pending|sending|synced`), `batches` (cuerpo exacto) + tests con `fake-indexeddb`
+- [ ] Pareo (URL base, `pairingKey`, `eventId`, `gateId`, nombre) y «desparear»
+- [ ] Manifiesto incremental con `since=cursor`
+- [ ] `verdict.ts` puro: `OK | YA_ESCANEADO | REVOCADO | QR_INVALIDO | OTRA_ZONA | DESCONOCIDO` + tests
+- [ ] Escáner `BarcodeDetector` + respaldo `@zxing/browser` diferido + campo «pegar QR»; resultado a pantalla completa con sonido/vibración
+- [ ] `ScanRecord` con `uuidv7()` y HLC `tick` persistido
+- [ ] `sync.ts`: lotes ≤ 200, persistir antes de enviar, reintentos con mismo cuerpo y backoff (red/5xx/503/429), 401 → revocado + tests
+- [ ] Barra de estado: online/offline, pendientes, último sync, flagged
+- [ ] Service Worker: abre sin red; la API nunca se cachea
+
+### Fase 3 — Supervisor (`feature/supervisor`)
+
+- [ ] Acceso `ADMIN_KEY` + `eventId` (`sessionStorage`); 401 vuelve al acceso
+- [ ] Stats con sondeo 5 s: KPIs, tabla por puerta, barras SVG por minuto, dispositivos
+- [ ] Conflictos abiertos con aprobar/denegar + nota
+- [ ] Tests de componentes
+
+### Fase 4 — Cierre
+
+- [ ] E2E Playwright con backend + seed reales
+- [ ] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend
+- [ ] Crear repo `mrDesing502/syncpulse_frontend` (con confirmación del usuario)
+
+## Datos del seed para probar
+
+Evento `evt-congreso-2026`, puertas `gate-a/b/c`, boletos `tkt-0001..0050` (`tkt-0050` revocado), tokens `seed-token-dev-a/b/c`. QR válidos: `npm run postman:env` en el backend.
+
+## Notas
