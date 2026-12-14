@@ -60,7 +60,7 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 - [ ] E2E Playwright con backend + seed reales
 - [ ] README con el formato de los repos del proyecto; enlazar el frontend en el README del backend
-- [ ] Crear repo `mrDesing502/syncpulse_frontend` (con confirmación del usuario)
+- [x] Crear repo `mrDesing502/syncPulse_frontend` (2026-12-14, público; `main` y `dev` protegidas con el check `lint · typecheck · test · build`)
 
 ## Datos del seed para probar
 
