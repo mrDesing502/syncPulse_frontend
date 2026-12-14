@@ -79,10 +79,10 @@ Decisión (2026-12-14): frontend **y** backend en Vercel (equipo `mr-desing1`), 
 - [x] CLI de Vercel instalado (69.1) y sesión iniciada (`joguisam-gt`)
 - [x] Backend (repo `syncpulse_backend`, rama `feature/despliegue-vercel`, commits 5227e7f + 78ac1d6, sin push): `api/index.ts` → `createAppFromEnv()`, `vercel.json` (`/(.*)` → `/api`, salida `public/` vacía), `DB_POOL_MAX`, sin timeouts de sesión con host `-pooler` (`DB_SESSION_TIMEOUTS`). 192 tests, lint/typecheck/build OK. Falta PR a `dev`
 - [x] Proyectos Vercel vinculados: `syncpulse-frontend` y `syncpulse-backend` (equipo `mr-desing1`)
-- [ ] Neon: crear la base desde el Marketplace y conectarla al proyecto del backend (`DATABASE_URL`); aplicar migraciones
-- [ ] Variables del backend: `ADMIN_KEY` y `PAIRING_KEY` (≥ 32 caracteres), `NODE_ENV=production`, `WEB_ORIGIN` = URL del frontend, `TRUST_PROXY`, claves QR
+- [x] Neon conectado a `syncpulse-backend` (2026-12-14). Las URLs son *sensitive* (no se pueden bajar con `vercel env pull`): las migraciones corren en el **build** de Vercel con `DATABASE_URL_UNPOOLED`
+- [x] Variables del backend (production + preview): `ADMIN_KEY`, `PAIRING_KEY` (copia local en `../syncpulse/.env.vercel.local`, ignorado por git), `NODE_ENV=production`, `TRUST_PROXY=1`, `DB_POOL_MAX=3`. `installCommand` = `npm ci --include=dev` (con NODE_ENV=production npm omitía devDependencies). Sin `WEB_ORIGIN`: el frontend reenvía `/api` y `/health` al backend (mismo origen)
 - [ ] Datos: decidir si se siembra un evento de demostración (`ALLOW_SEED=1` solo para esa carga)
-- [ ] Frontend: `vercel.json` (todas las rutas → `index.html`, `sw.js` sin caché) + `VITE_API_URL` = URL del backend; preview
+- [x] Desplegados (2026-12-14). El primer `vercel deploy` de un proyecto nuevo sale como **producción**: https://syncpulse-backend.vercel.app y https://syncpulse-frontend.vercel.app. Frontend sin `VITE_API_URL` (rewrites a la API)
 - [ ] Prueba en un móvil real con HTTPS: pareo, cámara, offline, sync, supervisor
 - [ ] Producción (cuando el usuario lo apruebe)
 
