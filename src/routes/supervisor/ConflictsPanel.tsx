@@ -1,4 +1,11 @@
+import { Check, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
+import { Alert } from "../../components/ui/Alert";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { fieldClasses } from "../../components/ui/TextField";
 import type { Conflict, ConflictKind, ResolveConflictRequest } from "../../shared";
 import {
   describeError,
@@ -19,7 +26,6 @@ const KIND: Record<ConflictKind, string> = {
 };
 
 type Feedback = { tone: "ok" | "warn" | "bad"; text: string };
-const toneClass = { ok: "text-status-ok", warn: "text-status-warn", bad: "text-status-bad" };
 
 export function ConflictsPanel({
   session,
@@ -60,20 +66,27 @@ export function ConflictsPanel({
   };
 
   return (
-    <section aria-labelledby="conflicts-title" className="grid gap-4">
+    <section
+      aria-labelledby="conflicts-title"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
+    >
       <div className="grid gap-1">
         <h2 id="conflicts-title" className="text-lg font-semibold">
           Conflictos abiertos{list ? ` (${list.length})` : ""}
         </h2>
         <RefreshLine poll={poll} label="conflictos" />
       </div>
-      <p role="status" className={`text-sm ${feedback ? toneClass[feedback.tone] : ""}`}>
-        {feedback?.text}
-      </p>
+      <div role="status">{feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}</div>
       {list === undefined ? (
         poll.error === null && <p className="text-ink-dim text-sm">Cargando…</p>
       ) : list.length === 0 ? (
-        <p className="text-ink-dim text-sm">No hay conflictos abiertos.</p>
+        <Card>
+          <EmptyState
+            icon={<ShieldCheck />}
+            title="No hay conflictos abiertos."
+            description="Cuando dos puertas choquen o un boleto cambie tras escanearse, aparecerá aquí."
+          />
+        </Card>
       ) : (
         <ul className="grid gap-3">
           {list.map((c) => (
@@ -107,61 +120,63 @@ function ConflictCard({
   };
 
   return (
-    <li
-      aria-label={`Conflicto ${c.ticketId}`}
-      className="border-line bg-panel grid gap-3 rounded-md border p-4"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-mono text-sm">{c.ticketId}</span>
-        <span className="text-status-warn text-sm">{KIND[c.kind]}</span>
-      </div>
-      <p className="text-ink-dim text-xs">
-        Abierto a las {formatClock(Date.parse(c.createdAt), true)}
-      </p>
-      {c.scans.length > 0 && (
-        <ul className="text-ink-dim grid gap-1 font-mono text-xs">
-          {c.scans.map((s) => (
-            <li key={s.scanId}>
-              {formatClock(Date.parse(s.scannedAt), true)} · {s.gateId} · {s.deviceId} · {s.status}
-            </li>
-          ))}
-        </ul>
-      )}
-      <label htmlFor={noteId} className="text-sm">
-        Nota (opcional)
-      </label>
-      <textarea
-        id={noteId}
-        value={note}
-        maxLength={500}
-        rows={2}
-        onChange={(e) => {
-          setNote(e.target.value);
-        }}
-        className="border-line bg-surface text-ink -mt-2 rounded border px-3 py-2 text-sm"
-      />
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            send("approve");
-          }}
-          className="border-status-ok text-status-ok rounded border px-4 py-2 text-sm disabled:opacity-60"
-        >
-          Aprobar
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            send("deny");
-          }}
-          className="border-status-bad text-status-bad rounded border px-4 py-2 text-sm disabled:opacity-60"
-        >
-          Denegar
-        </button>
-      </div>
+    <li aria-label={`Conflicto ${c.ticketId}`}>
+      <Card className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-sm font-medium">{c.ticketId}</span>
+          <Badge tone="warn">{KIND[c.kind]}</Badge>
+        </div>
+        <p className="text-ink-dim text-xs">
+          Abierto a las {formatClock(Date.parse(c.createdAt), true)}
+        </p>
+        {c.scans.length > 0 && (
+          <ul className="bg-surface text-ink-dim grid gap-1 rounded-lg p-3 font-mono text-xs">
+            {c.scans.map((s) => (
+              <li key={s.scanId} className="break-words">
+                {formatClock(Date.parse(s.scannedAt), true)} · {s.gateId} · {s.deviceId} ·{" "}
+                {s.status}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="grid gap-1.5">
+          <label htmlFor={noteId} className="text-sm">
+            Nota (opcional)
+          </label>
+          <textarea
+            id={noteId}
+            value={note}
+            maxLength={500}
+            rows={2}
+            onChange={(e) => {
+              setNote(e.target.value);
+            }}
+            className={`${fieldClasses} min-h-0 py-2`}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => {
+              send("approve");
+            }}
+          >
+            <Check aria-hidden="true" />
+            Aprobar
+          </Button>
+          <Button
+            variant="danger"
+            disabled={busy}
+            onClick={() => {
+              send("deny");
+            }}
+          >
+            <X aria-hidden="true" />
+            Denegar
+          </Button>
+        </div>
+      </Card>
     </li>
   );
 }
