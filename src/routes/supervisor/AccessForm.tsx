@@ -1,8 +1,10 @@
+import { LockKeyhole } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
+import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
+import { cardClasses } from "../../components/ui/Card";
+import { TextField } from "../../components/ui/TextField";
 import type { SupervisorSession } from "../../supervisor/session";
-
-const input =
-  "border-line bg-surface text-ink mt-1 w-full rounded border px-3 py-2 font-mono text-sm";
 
 export function AccessForm({
   onSubmit,
@@ -25,47 +27,48 @@ export function AccessForm({
     <form
       onSubmit={submit}
       aria-label="Acceso de supervisor"
-      className="border-line bg-panel mt-4 grid max-w-md gap-4 rounded-md border p-4"
+      className={`${cardClasses} mx-auto grid max-w-md gap-4 p-4 sm:p-6`}
     >
-      {notice && (
-        <p role="alert" className="border-status-bad text-status-bad rounded-md border p-3 text-sm">
-          {notice}
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-lg"
+        >
+          <LockKeyhole className="size-5" />
+        </span>
+        <p className="text-ink-dim text-sm">
+          Introduce la clave de supervisor y el evento que quieres vigilar.
         </p>
+      </div>
+      {notice && (
+        <Alert tone="bad" role="alert">
+          {notice}
+        </Alert>
       )}
-      <label className="text-sm">
-        Clave de supervisor
-        <input
-          type="password"
-          autoComplete="off"
-          value={adminKey}
-          onChange={(e) => {
-            setAdminKey(e.target.value);
-          }}
-          className={input}
-        />
-      </label>
-      <label className="text-sm">
-        Evento
-        <input
-          value={eventId}
-          maxLength={128}
-          placeholder="evt-congreso-2026"
-          onChange={(e) => {
-            setEventId(e.target.value);
-          }}
-          className={input}
-        />
-      </label>
+      <TextField
+        label="Clave de supervisor"
+        type="password"
+        autoComplete="off"
+        value={adminKey}
+        onChange={(e) => {
+          setAdminKey(e.target.value);
+        }}
+      />
+      <TextField
+        label="Evento"
+        value={eventId}
+        maxLength={128}
+        placeholder="evt-congreso-2026"
+        onChange={(e) => {
+          setEventId(e.target.value);
+        }}
+      />
       <p className="text-ink-dim text-xs">
         La clave solo se guarda en esta pestaña (sessionStorage) y se borra al salir.
       </p>
-      <button
-        type="submit"
-        disabled={!ready}
-        className="bg-status-ok text-surface rounded px-4 py-2 text-sm font-semibold disabled:opacity-60"
-      >
+      <Button type="submit" variant="primary" size="lg" disabled={!ready}>
         Entrar
-      </button>
+      </Button>
     </form>
   );
 }

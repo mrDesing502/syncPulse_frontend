@@ -5,6 +5,7 @@ import {
   saveSession,
   type SupervisorSession,
 } from "../../supervisor/session";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { AccessForm } from "./AccessForm";
 import { Dashboard } from "./Dashboard";
 
@@ -30,7 +31,10 @@ export function SupervisorPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Supervisor</h1>
+      <PageHeader
+        title="Supervisor"
+        description="Aforo en vivo, puertas y conflictos del evento."
+      />
       {session === null ? (
         <AccessForm onSubmit={enter} notice={notice} />
       ) : (
