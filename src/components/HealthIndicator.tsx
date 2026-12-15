@@ -47,8 +47,11 @@ export function HealthIndicator({ intervalMs }: { intervalMs?: number }) {
         : "Comprobando API…";
   const s = styles[state.kind];
   return (
-    <p role="status" className={`flex items-center gap-2 font-mono text-sm ${s.text}`}>
-      <span aria-hidden="true" className={`size-2 rounded-full ${s.dot}`} />
+    <p
+      role="status"
+      className={`border-line bg-panel-2 flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs ${s.text}`}
+    >
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${s.dot}`} />
       {label}
     </p>
   );

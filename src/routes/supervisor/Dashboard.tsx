@@ -1,4 +1,7 @@
+import { LogOut } from "lucide-react";
 import { useCallback } from "react";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
 import { fetchOpenConflicts, fetchStats, isUnauthorized } from "../../supervisor/api";
 import type { SupervisorSession } from "../../supervisor/session";
 import { usePolling } from "../../supervisor/usePolling";
@@ -40,22 +43,21 @@ export function Dashboard({
   const conflicts = usePolling(loadConflicts, POLL_MS);
 
   return (
-    <div className="mt-4 grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ink-dim font-mono text-sm">
-          {session.eventId}
-          {stats.data ? ` · ${stats.data.policy}` : ""}
-        </p>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="border-line rounded border px-4 py-2 text-sm"
-        >
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <div className="border-line bg-panel rounded-card flex flex-wrap items-center justify-between gap-3 border px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-ink font-mono text-sm">{session.eventId}</span>
+          {stats.data && <Badge tone="info">{stats.data.policy}</Badge>}
+        </div>
+        <Button variant="secondary" onClick={onLogout}>
+          <LogOut aria-hidden="true" />
           Salir
-        </button>
+        </Button>
       </div>
-      <StatsPanel poll={stats} />
-      <ConflictsPanel session={session} poll={conflicts} onUnauthorized={onUnauthorized} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
+        <StatsPanel poll={stats} />
+        <ConflictsPanel session={session} poll={conflicts} onUnauthorized={onUnauthorized} />
+      </div>
     </div>
   );
 }
