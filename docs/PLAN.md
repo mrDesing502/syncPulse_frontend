@@ -67,10 +67,42 @@ Web de SyncPulse (check-in offline-first): una **puerta** (PWA móvil/tablet) qu
 
 - [x] Verificar en local `feature/cierre` (lint, typecheck, test, build: todo OK, 2026-12-14)
 - [x] Quitar GitHub Actions (2026-12-14, decisión del usuario: nunca llegó a ejecutarse en la org). Borrado `.github/workflows/ci.yml` y sus menciones en README y CONTRIBUTING; los checks se corren en local antes de cada PR (plantilla de PR)
-- [ ] Quitar el check obligatorio `lint · typecheck · test · build` de la protección de `dev` y `main` (si no, los PR siguen `BLOCKED`)
-- [ ] Merge PR #3 (`feature/cierre` → `dev`; incluye puerta y supervisor, así que #2 se cierra solo al entrar sus commits)
-- [ ] PR `dev` → `main` con CI en verde
-- [ ] Commit del enlace al frontend en `../syncpulse/README.md` (repo del backend)
+- [x] Quitar el check obligatorio de la protección de `dev` y `main` (2026-12-14; la protección sigue exigiendo PR). Checks solo en local
+- [x] Merge PR #3 (`feature/cierre` → `dev`), #2 y #1 también fusionados (verificado 2026-12-14)
+- [x] PR #4 `dev` → `main` fusionado (2026-12-14) con checks locales en verde (lint, typecheck, 66 tests, build)
+- [x] Commit del enlace al frontend en `../syncpulse/README.md` (rama `docs/enlace-frontend`, PR #13 del backend fusionado en `dev`)
+
+### Fase 6 — Despliegue en Vercel (`feature/despliegue-vercel`)
+
+Decisión (2026-12-14): frontend **y** backend en Vercel (equipo `mr-desing1`), Postgres en **Neon** (Marketplace de Vercel). Primero preview; producción solo cuando el usuario lo pida.
+
+- [x] CLI de Vercel instalado (69.1) y sesión iniciada (`joguisam-gt`)
+- [x] Backend (repo `syncpulse_backend`, rama `feature/despliegue-vercel`, commits 5227e7f + 78ac1d6, sin push): `api/index.ts` → `createAppFromEnv()`, `vercel.json` (`/(.*)` → `/api`, salida `public/` vacía), `DB_POOL_MAX`, sin timeouts de sesión con host `-pooler` (`DB_SESSION_TIMEOUTS`). 192 tests, lint/typecheck/build OK. Falta PR a `dev`
+- [x] Proyectos Vercel vinculados: `syncpulse-frontend` y `syncpulse-backend` (equipo `mr-desing1`)
+- [x] Neon conectado a `syncpulse-backend` (2026-12-14). Las URLs son _sensitive_ (no se pueden bajar con `vercel env pull`): las migraciones corren en el **build** de Vercel con `DATABASE_URL_UNPOOLED`
+- [x] Variables del backend (production + preview): `ADMIN_KEY`, `PAIRING_KEY` (copia local en `../syncpulse/.env.vercel.local`, ignorado por git), `NODE_ENV=production`, `TRUST_PROXY=1`, `DB_POOL_MAX=3`. `installCommand` = `npm ci --include=dev` (con NODE_ENV=production npm omitía devDependencies). Sin `WEB_ORIGIN`: el frontend reenvía `/api` y `/health` al backend (mismo origen)
+- [x] Seed de demostración cargado en Neon (2026-12-14, decisión del usuario, opción A): `evt-congreso-2026`, 50 boletos, tokens públicos `seed-token-dev-a/b/c` (riesgo aceptado). Claves QR fijas en Vercel (`QR_PUBLIC_KEY`/`QR_PRIVATE_KEY`, copia en `../syncpulse/.env.vercel.local`); QR en `../syncpulse/postman/qr-vercel.local.txt`. El build siembra solo si `ALLOW_SEED=1`
+- [ ] Quitar `ALLOW_SEED` de production en Vercel (el CLI pide aprobación del usuario)
+- [x] Desplegados (2026-12-14). El primer `vercel deploy` de un proyecto nuevo sale como **producción**: https://syncpulse-backend.vercel.app y https://syncpulse-frontend.vercel.app. Frontend sin `VITE_API_URL` (rewrites a la API)
+- [ ] Prueba en un móvil real con HTTPS: pareo, cámara, offline, sync, supervisor
+- [ ] Producción (cuando el usuario lo apruebe)
+
+Riesgos: el rate limit va en memoria y en serverless no es exacto (cada instancia cuenta aparte); conexiones a Neon desde funciones (usar `max` bajo); `statement_timeout`/`lock_timeout` como parámetros de conexión pueden no ser aceptados por el pooler de Neon.
+
+### Fase 7 — Rediseño de la interfaz (`feature/redisenio-ui`)
+
+Decisión (2026-12-15): la UI actual es demasiado simple. Dirección (skill ui-ux-pro-max): estilo **Data-Dense Dashboard + Dark**, patrón **App Shell**. Sin cambiar lógica (`src/gate`, `src/supervisor`, `src/api`, `src/shared`) ni el texto/roles que usan los tests.
+
+- Tokens: mantener `surface/panel/line/ink/status-*`; añadir `panel-2` (elevado), `accent` (#38BDF8 cian, enlaces/foco/primario), radios y sombras suaves. Tipografía **Fira Sans** (texto) + **Fira Code** (datos/ids) vía `@fontsource` (empaquetadas, funcionan offline; nada de Google Fonts por CDN).
+- Iconos SVG con `lucide-react` (nunca emojis); botones solo-icono con `aria-label`.
+- Componentes base en `src/components/ui/`: `Button` (primary/secondary/danger/ghost, ≥44 px), `Card`, `Badge` de estado, `KpiCard`, `EmptyState`, `Alert`.
+
+- [x] Tokens, fuentes y componentes base
+- [x] Shell: barra lateral en escritorio (logo, Inicio/Puerta/Supervisor, salud de la API abajo) y barra superior + navegación inferior en móvil
+- [x] Inicio: hero breve + tarjetas de rol con icono, beneficios (offline, idempotente, en vivo) y estado del sistema
+- [x] Puerta: cabecera del dispositivo en tarjeta, barra de estado como chips (red, pendientes, último sync), visor de cámara protagonista con marco de escaneo, overlay de resultado a pantalla completa con color e icono por veredicto
+- [x] Supervisor: acceso en tarjeta centrada; tablero con fila de KPI, gráfico por minuto en tarjeta, tabla por puerta y conflictos como lista con acciones claras
+- [x] Verificación: lint, typecheck, test, build; revisión visual a 390/834/1512 px
 
 ## Datos del seed para probar
 
@@ -106,3 +138,9 @@ Evento `evt-congreso-2026`, puertas `gate-a/b/c`, boletos `tkt-0001..0050` (`tkt
 - `ADMIN_KEY` no está en el `.env` del backend: `playwright.config.ts` usa `E2E_ADMIN_KEY` (clave local de pruebas, sobrescribible) y la pasa al backend que arranca; si ya hay uno en :3000 se reutiliza y debe tener esa clave.
 - Escenarios: puerta gate-a (pareo, manifiesto, OK, ya escaneado, revocado, sync), puerta offline gate-b, supervisor con clave incorrecta, supervisor con stats + conflicto real `duplicate_gate` (gate-a/gate-b) aprobado con nota. gate-c es zona vip (QR del seed → OTRA_ZONA). Sin bugs del frontend contra la API real.
 - Pendiente: E2E en CI; solo 3 QR del seed; cámara sin probar; aviso de chunk > 500 kB; merge `feature/*` → `dev`; commit del README del backend.
+- Fase 7 hecha en `feature/redisenio-ui` (PR apilado sobre `feature/despliegue-vercel`). Deps nuevas: `lucide-react`, `@fontsource/fira-sans` (400/500/600) y `@fontsource/fira-code` (400/500), solo subconjunto `latin-*`, empaquetadas (offline). Tokens nuevos `panel-2`, `accent`, `--radius-card`, `--shadow-card`, animaciones `scan`/`pop`; foco ahora `accent`.
+- Componentes en `src/components/ui/`: Button (+`buttonClasses` para enlaces), Card/CardHeader (+`cardClasses`), Badge, KpiCard (un solo `div` con `dt`/`dd`: los e2e filtran por `div`), Alert, EmptyState, PageHeader, TextField (+`fieldClasses`), `cn`.
+- Shell: un único `<header>` con logo, `<nav aria-label="Principal">` y HealthIndicator (barra superior + nav inferior fija en móvil; sidebar fija en `lg`). Por eso `src/routes.test.tsx` (portada) ahora busca los enlaces dentro de `<main>` (la nav repite «Puerta»/«Supervisor»): único test tocado.
+- PairForm: errores `invalid_pairing_key`, `event_not_found`, `gate_not_found`, `bad_url` salen junto a su campo; el resto en un Alert.
+- Supervisor: cada panel conserva su `RefreshLine` bajo su encabezado (no se movió a la cabecera del Dashboard para no romper `h2 «Estadísticas»`). En `xl` los conflictos van en columna lateral.
+- Pendiente: el estado del sistema en Inicio se resuelve con el HealthIndicator del shell; revisar visualmente el overlay de resultado y la cámara con un manifiesto/QR reales (sin backend no se pudo); e2e no ejecutados (necesitan backend); aviso de chunk > 500 kB sigue.

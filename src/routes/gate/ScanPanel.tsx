@@ -1,4 +1,9 @@
+import { Camera, CameraOff, ClipboardPaste } from "lucide-react";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
+import { cardClasses } from "../../components/ui/Card";
+import { fieldClasses } from "../../components/ui/TextField";
 import { startScanner, type ScannerHandle } from "../../gate/camera";
 
 /** Ignora el mismo QR leído de nuevo por la cámara durante este tiempo. */
@@ -75,36 +80,64 @@ export function ScanPanel({
 
   return (
     <section aria-label="Escáner" className="grid gap-4">
-      <div className="border-line bg-panel relative overflow-hidden rounded-md border">
-        <video
-          ref={videoRef}
-          muted
-          playsInline
-          aria-label="Vista de la cámara"
-          className={`aspect-video w-full bg-black object-cover ${camera === "off" ? "hidden" : ""}`}
-        />
-        <div className="flex items-center justify-between gap-3 p-3">
-          <span className="text-ink-dim text-sm">
+      <div className="border-line bg-panel rounded-card shadow-card overflow-hidden border">
+        <div className="relative aspect-[4/3] w-full bg-black sm:aspect-video">
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            aria-label="Vista de la cámara"
+            className={`absolute inset-0 size-full object-cover ${camera === "off" ? "hidden" : ""}`}
+          />
+          {camera === "off" && (
+            <div className="text-ink-dim absolute inset-0 grid place-items-center">
+              <CameraOff aria-hidden="true" className="size-12" />
+            </div>
+          )}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 grid place-items-center"
+          >
+            <div className="relative aspect-square w-3/5 max-w-64">
+              <span className="border-accent absolute top-0 left-0 size-8 rounded-tl-xl border-t-4 border-l-4" />
+              <span className="border-accent absolute top-0 right-0 size-8 rounded-tr-xl border-t-4 border-r-4" />
+              <span className="border-accent absolute bottom-0 left-0 size-8 rounded-bl-xl border-b-4 border-l-4" />
+              <span className="border-accent absolute right-0 bottom-0 size-8 rounded-br-xl border-r-4 border-b-4" />
+              {camera === "on" && (
+                <span className="bg-accent/80 animate-scan absolute inset-x-2 h-0.5 rounded-full" />
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
+          <span className="text-ink-dim text-sm" aria-live="polite">
             {camera === "on"
               ? "Apunta al QR"
               : camera === "starting"
                 ? "Abriendo cámara…"
                 : "Cámara apagada"}
           </span>
-          <button
-            type="button"
+          <Button
+            variant={camera === "off" ? "primary" : "secondary"}
+            size="lg"
             disabled={disabled || camera === "starting"}
             onClick={camera === "off" ? startCamera : stopCamera}
-            className="bg-status-ok text-surface rounded px-4 py-2 font-semibold disabled:opacity-60"
+            className="max-sm:w-full"
           >
+            {camera === "off" ? <Camera aria-hidden="true" /> : <CameraOff aria-hidden="true" />}
             {camera === "off" ? "Abrir cámara" : "Cerrar cámara"}
-          </button>
+          </Button>
         </div>
-        {cameraError && <p className="text-status-warn px-3 pb-3 text-sm">{cameraError}</p>}
+        {cameraError && (
+          <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+            <Alert tone="warn">{cameraError}</Alert>
+          </div>
+        )}
       </div>
 
-      <form onSubmit={submit} className="grid gap-2">
-        <label htmlFor="pasted-qr" className="text-sm font-medium">
+      <form onSubmit={submit} className={`${cardClasses} grid gap-2 p-4`}>
+        <label htmlFor="pasted-qr" className="flex items-center gap-2 text-sm font-medium">
+          <ClipboardPaste aria-hidden="true" className="text-accent size-4" />
           Pegar QR
         </label>
         <div className="flex gap-2">
@@ -118,15 +151,11 @@ export function ScanPanel({
             placeholder="SP1.…"
             autoComplete="off"
             spellCheck={false}
-            className="border-line bg-surface min-w-0 flex-1 rounded border px-3 py-2 font-mono text-sm"
+            className={`${fieldClasses} min-w-0 flex-1 font-mono`}
           />
-          <button
-            type="submit"
-            disabled={disabled}
-            className="border-line rounded border px-4 py-2 font-semibold disabled:opacity-60"
-          >
+          <Button type="submit" variant="secondary" disabled={disabled}>
             Validar
-          </button>
+          </Button>
         </div>
       </form>
     </section>

@@ -1,4 +1,7 @@
+import { ChartColumn } from "lucide-react";
 import { useId } from "react";
+import { CardHeader } from "../../components/ui/Card";
+import { EmptyState } from "../../components/ui/EmptyState";
 import type { GateStats } from "../../shared";
 import { formatClock, minuteSeries } from "../../supervisor/chart";
 
@@ -17,8 +20,13 @@ export function MinuteBars({ gates }: { gates: readonly GateStats[] }) {
   if (bars.length === 0) {
     return (
       <>
-        <h3 className="mb-2 text-sm font-semibold">Ingresos por minuto</h3>
-        <p className="text-ink-dim text-sm">Aún no hay ingresos.</p>
+        <CardHeader title="Ingresos por minuto" level={3} icon={<ChartColumn />} />
+        <EmptyState
+          className="py-6"
+          icon={<ChartColumn />}
+          title="Aún no hay ingresos."
+          description="El gráfico aparece con el primer escaneo aceptado."
+        />
       </>
     );
   }
@@ -37,9 +45,7 @@ export function MinuteBars({ gates }: { gates: readonly GateStats[] }) {
 
   return (
     <>
-      <h3 className="mb-2 text-sm font-semibold" aria-hidden="true">
-        Ingresos por minuto
-      </h3>
+      <CardHeader title="Ingresos por minuto" level={3} icon={<ChartColumn />} hideTitle />
       <svg
         role="img"
         aria-labelledby={`${titleId} ${descId}`}
@@ -83,7 +89,7 @@ export function MinuteBars({ gates }: { gates: readonly GateStats[] }) {
               width={barW}
               height={h}
               rx={1}
-              className="fill-status-ok"
+              className="fill-accent"
             >
               <title>{`${formatClock(b.at)}: ${b.count}`}</title>
             </rect>

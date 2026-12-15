@@ -1,16 +1,46 @@
+@import "@fontsource/fira-sans/latin-400.css";
+@import "@fontsource/fira-sans/latin-500.css";
+@import "@fontsource/fira-sans/latin-600.css";
+@import "@fontsource/fira-code/latin-400.css";
+@import "@fontsource/fira-code/latin-500.css";
 @import "tailwindcss";
 
 @theme {
   --color-surface: #0b0d10;
   --color-panel: #12161b;
+  --color-panel-2: #1a2028;
   --color-line: #232a33;
   --color-ink: #e6eaf0;
   --color-ink-dim: #9aa5b4;
+  --color-accent: #38bdf8;
   --color-status-ok: #3ddc84;
   --color-status-warn: #ffb020;
   --color-status-bad: #ff5c5c;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --animate-scan: scan 2.4s ease-in-out infinite alternate;
+  --animate-pop: pop 180ms ease-out;
+
+  @keyframes scan {
+    from {
+      top: 8%;
+    }
+    to {
+      top: 92%;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 html {
@@ -22,13 +52,16 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-status-ok);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

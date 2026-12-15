@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routes } from "./routes";
@@ -13,8 +13,10 @@ beforeEach(() => {
 describe("rutas", () => {
   it("portada con dos tarjetas", () => {
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/"] })} />);
-    expect(screen.getByRole("link", { name: /Puerta/ })).toHaveAttribute("href", "/puerta");
-    expect(screen.getByRole("link", { name: /Supervisor/ })).toHaveAttribute("href", "/supervisor");
+    // La navegación del shell repite estos enlaces: se comprueban las tarjetas dentro de <main>.
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: /Puerta/ })).toHaveAttribute("href", "/puerta");
+    expect(main.getByRole("link", { name: /Supervisor/ })).toHaveAttribute("href", "/supervisor");
   });
 
   it("/puerta sin parear muestra el formulario de pareo", async () => {
